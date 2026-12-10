@@ -7,8 +7,5 @@ _site/
 # Link checker cache
 .lycheecache
 
-# Local environment secrets (loaded by mise _.file)
-.env.local
-
 # OS
 .DS_Store
