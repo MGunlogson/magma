@@ -1,4 +1,13 @@
 ---
-# Strict default markdownlint rules (no disabled rules, no excluded files).
+# oxfmt formats the Markdown (prose wrap, tables, blank lines); markdownlint
+# checks the rest. The prettier style turns off the rules the formatter owns.
 config:
-  default: true
+  extends: markdownlint/style/prettier
+  MD013:
+    line_length: 100
+    tables: false  # a table row can't be wrapped
+    code_blocks: false
+# A timestamped public record: its body must stay exactly as published, so it
+# is neither formatted nor linted. lychee still checks its links.
+ignores:
+  - DEFENSIVE_PUBLICATION.md

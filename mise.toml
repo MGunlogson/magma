@@ -10,8 +10,13 @@ lefthook = "2.3.2"
 lychee = "0.24.2"
 markdownlint-cli2 = "0.24.2"
 node = "26.15.0"
+"npm:oxfmt" = "0.82.0"
 uv = "0.13.13"
 yamllint = "1.38.0"
+
+[tasks."fmt:check"]
+description = "Check Markdown formatting with oxfmt"
+run = 'oxfmt --check "**/*.md"'
 
 [tasks."lint:md"]
 description = "Lint Markdown files with markdownlint-cli2"
@@ -35,19 +40,19 @@ run = 'lychee "**/*.md"'
 
 [tasks.check]
 description = "Fast offline checks: Markdown lint, YAML lint, Actions lint, and local links"
-depends = ["lint:md", "lint:yaml", "lint:actions", "links:local"]
+depends = ["fmt:check", "lint:md", "lint:yaml", "lint:actions", "links:local"]
 
 [tasks.ci]
-description = "Full CI checks: Markdown lint, YAML lint, Actions lint, and all links"
-depends = ["lint:md", "lint:yaml", "lint:actions", "links:all"]
+description = "Full CI checks: Markdown format and lint, YAML lint, Actions lint, and all links"
+depends = ["fmt:check", "lint:md", "lint:yaml", "lint:actions", "links:all"]
 
 [tasks.fix]
-description = "Apply safe Markdown lint fixes"
-run = 'markdownlint-cli2 --fix "**/*.md"'
+description = "Format Markdown, then apply markdownlint's safe fixes"
+run = ['oxfmt "**/*.md"', 'markdownlint-cli2 --fix "**/*.md"']
 
 [tasks.fmt]
-description = "Format Markdown files using markdownlint-cli2 autofixes"
-run = 'markdownlint-cli2 --fix "**/*.md"'
+description = "Format Markdown with oxfmt"
+run = 'oxfmt "**/*.md"'
 
 [tasks.test]
 description = "Verify local links, heading anchors, and image assets (no code unit tests)"
