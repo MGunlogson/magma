@@ -46,6 +46,7 @@ Goal: maximize filled vent volume by adding extra legs to the already-scheduled
 hub-tubes. Runs after greedy and after CP-SAT (same code either way).
 
 For each vent V:
+
 1. **Unavailable mask** = layers where V is geometry-absent (part blocks the cell)
    ∪ layers already claimed by the solver's primary matching. Both are treated
    identically.
@@ -58,6 +59,7 @@ For each vent V:
      scheduling** (exact; sort-by-cap + DP, or brute-force the handful of candidates),
    - tiebreak toward the **least-loaded hub** (evenness; minor — legs are low-volume),
    - assign V (those layers) as legs of the chosen hub-tubes.
+
 - Per vent independent (hubs are uncapped). A vent may be a leg of multiple stacked
   hub-tubes at different (non-overlapping) heights — each fed from its own tube's
   bottom window, which lines up with the plug below by construction.
@@ -70,8 +72,8 @@ matching, so it can never strand a hub.
 - Each hub-tube now knows its hub + all legs (primary + extras) → an `InjectionUnit`.
 - **Windows:** `trihex_window_cuts` (pattern-owned, like `triangle_window_cuts` /
   `square_window_cuts`) emits one gap per (hub, leg) at the tube bottom.
-- **Volume:** sum over {hub + each leg} of (per-layer actual clipped area × height)
-  + each window's volume. `compute_volumes` already sums per-cell per-layer, so this
+- **Volume:** sum over {hub + each leg} of (per-layer actual clipped area × height) +
+  each window's volume. `compute_volumes` already sums per-cell per-layer, so this
   is just a sum over the manifold's members — **no per-kind geometry needed**.
 
 ## 6. Data model

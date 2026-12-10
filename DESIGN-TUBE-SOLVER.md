@@ -20,7 +20,7 @@ pair with, such that:
 The solver has two stages. The greedy stage always runs. The CP-SAT refinement
 stage is optional (controlled by `magma_tube_solver_mode` setting).
 
-```
+```text
 MagmaTubeSolver::solve()
   build_micron_tables()     — layer boundaries in integer microns
   build_edges()             — adjacent cell pairs, shared presence runs
@@ -39,7 +39,7 @@ MagmaTubeSolver::solve()
 ### User Settings
 
 | Setting | Default | Description |
-|---------|---------|-------------|
+| --- | --- | --- |
 | Tube solver quality | Basic | Basic (greedy only, ~1s) or Refined (greedy + CP-SAT) |
 | Solver timeout | 60s | Total time budget for CP-SAT (Refined only, 5–600s) |
 | Weak plane avoidance | 0 (auto) | Min Z-separation between neighboring tube boundaries in mm, via `magma_boundary_dodge` (0 = auto ≈ 4 × max layer height). Refined mode only |
@@ -84,10 +84,10 @@ re-prioritized. Typically triggers ~3-10 re-scores per model.
   search for overlap checks, insert+merge for additions.
 - `CellLayerScore`: min-heap entry with cell, layer, and score.
 
-### Performance
+### Greedy Performance
 
 | Model | Cells | Tubes | Coverage | Time |
-|-------|-------|-------|----------|------|
+| --- | --- | --- | --- | --- |
 | 20mm cube | 71 | 148 | 80.6% | 4ms |
 | Stanford bunny | 1056 | 4517 | 76.5% | 503ms |
 
@@ -106,7 +106,8 @@ layer-index lookup tables for variable layer heights — tube height becomes a
 simple linear bound.
 
 Pre-computation (once per object):
-```
+
+```text
 top_um[L]    = llround(print_z * 1000)         — authoritative
 bottom_um[0] = llround(bottom_z * 1000)
 bottom_um[L] = top_um[L-1]                     — exactly contiguous
@@ -118,7 +119,7 @@ All micron-space variables use discrete domains derived from a unified layer
 boundary list. Since `bottom_um[L+1] == top_um[L]`, each boundary is both the
 end of one layer and the start of the next:
 
-```
+```text
 boundaries = [bottom_um[eff_start], top_um[eff_start], ..., top_um[eff_end]]
 
 start, end  ∈ Domain::FromValues(boundaries)
@@ -132,7 +133,8 @@ improving solver performance by 10-30%.
 ### CP-SAT Model (per block)
 
 **Variables** (per segment slot):
-```
+
+```text
 active   : BoolVar              — is this segment used?
 start    : IntVar               — tube bottom (discrete boundary domain)
 end      : IntVar               — tube top (discrete boundary domain)
@@ -141,6 +143,7 @@ interval : OptionalIntervalVar(start, size, end, active)
 ```
 
 **Constraints**:
+
 1. **NoOverlap per cell** — all segment intervals + frozen intervals
 2. **Height bounds** — encoded in size domain [min_h_um, max_h_um]
 3. **Segment ordering** — symmetry breaking within runs
@@ -148,7 +151,8 @@ interval : OptionalIntervalVar(start, size, end, active)
 **Objective** — a three-tier lexicographic preference encoded as a single
 weighted sum (each tier's minimum contribution exceeds the next tier's maximum
 total, so higher tiers always dominate):
-```
+
+```text
 Maximize:
     W_COVERAGE(1M) × Σ{ contrib }              — Tier 1: coverage (fill µm, dominant)
   - W_ACTIVATION(100) × Σ{ active }            — Tier 2: prefer fewer, longer tubes
@@ -164,7 +168,7 @@ single split could earn (~36), so coverage and tube count are never traded away
 for stagger.
 
 | Weight | Value | Purpose |
-|--------|-------|---------|
+| --- | --- | --- |
 | W_COVERAGE | 1,000,000 | 1µm of coverage >> all other terms; fill never sacrificed |
 | W_ACTIVATION | 100 | Fixed cost per active segment; prefers fewer, longer tubes |
 | W_STAGGER_TIGHT | 2 | Penalty per unit of peak boundary concentration in the tight zone |
@@ -213,6 +217,7 @@ hardest to separate the boundaries most directly above/below each other.
 
 Committed segments from the greedy stage (stored in `m_committed`) become
 CP-SAT warm start hints:
+
 - All segments for decision edges → `AddHint(active, start, end)`
 - Segments from XY-boundary edges → frozen on the in-block cell
 - Remaining slots hinted inactive (complete initial solution)
@@ -237,10 +242,12 @@ all edges — O(block cells × edges per cell) instead of O(total edges).
 ### Segment Slots per Run
 
 Each run (contiguous cell-pair presence range) gets K segment slots:
-```
+
+```text
 K = max(2, K_from_greedy × 13 / 10 + 1)
 K_from_greedy = number of greedy tubes on this run
 ```
+
 The 30% headroom over the greedy count gives CP-SAT room to split tubes for
 stagger without running out of slots.
 
@@ -275,7 +282,7 @@ segments. Called after each stage (GREEDY, CPSAT, FINAL):
 
 ## Files
 
-```
+```text
 src/libslic3r/Magma/
     MagmaGreedyWarmStart.hpp/.cpp  — greedy warm start algorithm
     MagmaTubeSolver.hpp/.cpp       — CP-SAT solver, validation, orchestration
@@ -288,7 +295,7 @@ Indicative numbers from development testing. Actual times depend on solver
 timeout, model complexity, and machine.
 
 | Model | Cells | Greedy stage | + CP-SAT refinement |
-|-------|-------|--------------|--------------------|
+| --- | --- | --- | --- |
 | 20mm cube | 71 | 80.6% coverage / ~4ms | ~90% / 1-2 min |
 | Stanford bunny | 1056 | 76.5% / ~500ms | 79-80% / 5-10 min |
 

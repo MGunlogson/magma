@@ -9,7 +9,7 @@ Measured on a **0.6 mm E3D V6 brass nozzle** (tip flat 1.75 mm, cone half-angle 
 **PLA** at 12 mm³/s max volumetric speed.
 
 | Setting | Value |
-|---|---|
+| --- | --- |
 | Sparse infill pattern | Magma Rectilinear |
 | Tube interior width | 1.6 mm |
 | Max tube height | 3.5–4 mm |
@@ -73,7 +73,7 @@ Below 0.4 mm of seal depth it is unreliable, and the slicer warns. 0.5 mm is com
 Your flat therefore sets a minimum tube width:
 
 | Nozzle tip flat | Minimum tube interior |
-|---|---|
+| --- | --- |
 | 1.00 mm | 1.03 mm |
 | 1.20 | 1.18 |
 | 1.40 | 1.32 |
@@ -95,7 +95,7 @@ further the melt has to travel, and a tall narrow channel is its worst case. Eve
 print so far has been at 3–4 mm. Treat these as a ceiling, not a target:
 
 | Tube interior | Max height (PLA, 18 mm³) |
-|---|---|
+| --- | --- |
 | 1.05 mm | 9.1 mm |
 | 1.19 | 7.1 |
 | 1.33 | 5.7 |
@@ -133,7 +133,7 @@ A smaller tip flat seals a smaller cell. Smaller cells win twice, because every 
 the same 1.5 s budget whatever its size, so more of them puts more plastic into the part:
 
 | Nozzle tip flat | Smallest tube | Reinforcement per mm² |
-|---|---|---|
+| --- | --- | --- |
 | 1.00 mm | 1.03 mm | 3.08 mm³ |
 | 1.40 | 1.32 | 2.27 |
 | 1.75 | 1.56 | 1.79 |
@@ -151,7 +151,7 @@ than a measured result.
 ## Symptoms
 
 | What you see | Cause | Fix |
-|---|---|---|
+| --- | --- | --- |
 | Plastic smeared on the top surface, tubes under-filled | Seal leaking, or melt froze partway down and backpressure pushed it out. These look identical | Check seal depth is above 0.4 mm and re-measure the flat. If the seal is comfortable, the tube is probably too tall |
 | Lattice around injection points deformed | Injection too long | Less volume per tube: height first, then width |
 | Leaks and deformation together | Injection much too long | The wall softened and took the seal with it. Cut height hard |

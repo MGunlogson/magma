@@ -12,7 +12,7 @@ The nozzle has to cover a cell's *circumscribed* circle to seal it, but only the
 circle is usable tube. The ratio between them is the first thing that separates the patterns:
 
 | Pattern | Bore / sealed opening | Notes |
-|---|---|---|
+| --- | --- | --- |
 | **Rectilinear** | 71% | Default. Straight-line toolpath, each wall a single bead |
 | Honeycomb | 87% | Roundest opening, so the shallowest seal for a given tube |
 | Tri-hex | 87% | Hex hubs with triangular vents between them |
