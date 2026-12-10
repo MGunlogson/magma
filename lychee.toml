@@ -1,0 +1,5 @@
+# Validate heading fragments (#section-anchor) in Markdown links.
+include_fragments = "full"
+
+# Keep output clean in CI and hooks.
+no_progress = true

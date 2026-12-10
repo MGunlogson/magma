@@ -1,0 +1,54 @@
+[env]
+DO_NOT_TRACK = "1"
+NPM_CONFIG_FUND = "false"
+NPM_CONFIG_UPDATE_NOTIFIER = "false"
+_.file = { path = ".env.local", redact = true }
+
+[tools]
+actionlint = "1.7.12"
+lefthook = "2.3.2"
+lychee = "0.24.2"
+markdownlint-cli2 = "0.24.2"
+node = "26.15.0"
+uv = "0.13.13"
+yamllint = "1.38.0"
+
+[tasks."lint:md"]
+description = "Lint Markdown files with markdownlint-cli2"
+run = 'markdownlint-cli2 "**/*.md"'
+
+[tasks."lint:yaml"]
+description = "Lint YAML files with yamllint (strict)"
+run = "yamllint -s ."
+
+[tasks."lint:actions"]
+description = "Lint GitHub Actions workflows with actionlint"
+run = "actionlint"
+
+[tasks."links:local"]
+description = "Verify local file paths, image assets, and heading anchors with lychee"
+run = 'lychee --offline "**/*.md"'
+
+[tasks."links:all"]
+description = "Verify all local and external links and anchors with lychee"
+run = 'lychee "**/*.md"'
+
+[tasks.check]
+description = "Fast offline checks: Markdown lint, YAML lint, Actions lint, and local links"
+depends = ["lint:md", "lint:yaml", "lint:actions", "links:local"]
+
+[tasks.ci]
+description = "Full CI checks: Markdown lint, YAML lint, Actions lint, and all links"
+depends = ["lint:md", "lint:yaml", "lint:actions", "links:all"]
+
+[tasks.fix]
+description = "Apply safe Markdown lint fixes"
+run = 'markdownlint-cli2 --fix "**/*.md"'
+
+[tasks.fmt]
+description = "Format Markdown files using markdownlint-cli2 autofixes"
+run = 'markdownlint-cli2 --fix "**/*.md"'
+
+[tasks.test]
+description = "Verify local links, heading anchors, and image assets (no code unit tests)"
+depends = ["links:local"]

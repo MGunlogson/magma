@@ -1,7 +1,14 @@
-.orcaslicer-config/
-.orcaslicer-cache/
-build/
-*.gcode
-*.3mf
-*.ini
+# Jekyll / GitHub Pages
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# Link checker cache
+.lycheecache
+
+# Local environment secrets (loaded by mise _.file)
+.env.local
+
+# OS
 .DS_Store

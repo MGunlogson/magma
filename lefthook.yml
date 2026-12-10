@@ -1,0 +1,21 @@
+---
+pre-commit:
+  parallel: true
+  commands:
+    markdownlint:
+      glob: "*.md"
+      run: mise x -- markdownlint-cli2 {staged_files}
+    lychee:
+      glob: "*.md"
+      run: mise x -- lychee --offline {staged_files}
+    yamllint:
+      glob: "*.{yml,yaml}"
+      run: mise x -- yamllint -s {staged_files}
+    actionlint:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: mise x -- actionlint {staged_files}
+
+pre-push:
+  commands:
+    check:
+      run: mise run check

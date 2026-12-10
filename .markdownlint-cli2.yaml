@@ -1,0 +1,4 @@
+---
+# Strict default markdownlint rules (no disabled rules, no excluded files).
+config:
+  default: true
