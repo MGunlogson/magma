@@ -24,6 +24,25 @@ pre-commit:
       glob: ".github/workflows/*.{yml,yaml}"
       run: mise x -- actionlint {staged_files}
 
+post-commit:
+  jobs:
+    # `git commit -- <paths>` writes the real index from its copy taken
+    # before pre-commit ran, so a file pre-commit fixed would sit staged as
+    # a revert of its fix. Re-stage exactly those: committed files whose
+    # working copy already matches the commit (STANDARDS.md § Hooks).
+    - name: index-sync
+      run: |
+        git diff-tree --no-commit-id --name-only -r HEAD |
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            head=$(git rev-parse "HEAD:$f")
+            index=$(git rev-parse ":$f" 2>/dev/null || true)
+            work=$(git hash-object -- "$f")
+            if [ "$index" != "$head" ] && [ "$work" = "$head" ]; then
+              git add -- "$f"
+            fi
+          done
+
 pre-push:
   jobs:
     - name: check
