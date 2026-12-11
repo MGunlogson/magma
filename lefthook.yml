@@ -1,24 +1,30 @@
 ---
+# pre-commit fixes the staged files and re-stages them; pre-push only
+# checks (STANDARDS.md § Hooks).
 pre-commit:
   parallel: true
-  commands:
-    oxfmt:
+  jobs:
+    - name: markdown
       glob: "*.md"
-      run: mise x -- oxfmt --check {staged_files}
-    markdownlint:
-      glob: "*.md"
-      run: mise x -- markdownlint-cli2 {staged_files}
-    lychee:
-      glob: "*.md"
-      run: mise x -- lychee --offline {staged_files}
-    yamllint:
+      group:
+        piped: true
+        jobs:
+          - name: markdownlint
+            run: mise x -- markdownlint-cli2 --fix {staged_files}
+            stage_fixed: true
+          - name: oxfmt
+            run: mise x -- oxfmt {staged_files}
+            stage_fixed: true
+          - name: lychee
+            run: mise x -- lychee --offline {staged_files}
+    - name: yamllint
       glob: "*.{yml,yaml}"
       run: mise x -- yamllint -s {staged_files}
-    actionlint:
+    - name: actionlint
       glob: ".github/workflows/*.{yml,yaml}"
       run: mise x -- actionlint {staged_files}
 
 pre-push:
-  commands:
-    check:
+  jobs:
+    - name: check
       run: mise run check
