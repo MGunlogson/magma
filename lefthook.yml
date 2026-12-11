@@ -1,6 +1,10 @@
 ---
 # pre-commit fixes the staged files and re-stages them; pre-push only
 # checks (STANDARDS.md § Hooks).
+
+# Refuses partly staged files before lefthook hides them (see the script).
+rc: .lefthook/guard.sh
+
 pre-commit:
   parallel: true
   jobs:
@@ -13,7 +17,9 @@ pre-commit:
             run: mise x -- markdownlint-cli2 --fix {staged_files}
             stage_fixed: true
           - name: oxfmt
-            run: mise x -- oxfmt {staged_files}
+            run: >-
+              mise x -- oxfmt --no-error-on-unmatched-pattern --
+              {staged_files}
             stage_fixed: true
           - name: lychee
             run: mise x -- lychee --offline {staged_files}
